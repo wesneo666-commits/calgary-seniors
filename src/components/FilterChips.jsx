@@ -1,4 +1,4 @@
-import { QUADRANTS, COST_TYPES, FORMAT_TYPES, serviceAreaLabel } from '../utils/constants.js'
+import { QUADRANTS, COST_TYPES, FORMAT_TYPES, serviceAreaLabel, populationLabel } from '../utils/constants.js'
 
 function labelFor(key, value) {
   switch (key) {
@@ -10,6 +10,8 @@ function labelFor(key, value) {
       return COST_TYPES.find((c) => c.value === value)?.label ?? value
     case 'format':
       return FORMAT_TYPES.find((f) => f.value === value)?.label ?? value
+    case 'population':
+      return populationLabel(value)
     default:
       return value
   }
@@ -20,6 +22,7 @@ const KEY_PREFIX = {
   serviceArea: 'Service',
   cost: 'Cost',
   format: 'Service Format',
+  population: 'For',
 }
 
 export default function FilterChips({ filters, onRemove }) {

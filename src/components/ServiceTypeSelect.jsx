@@ -20,9 +20,9 @@ function filterGroups(query) {
   })
 }
 
-// Several service types can be ticked (V5, 2026-11-13): choosing one keeps
-// the list open; "All" clears them. `value` is an array of '_group_X' and
-// subcategory values.
+// Several service types can be ticked (V5, 2026-11-13). Each choice closes
+// the list (2026-12-01); reopen it to add another. "All" clears them.
+// `value` is an array of '_group_X' and subcategory values.
 export default function ServiceTypeSelect({ value = [], onChange, labelledBy }) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -68,13 +68,12 @@ export default function ServiceTypeSelect({ value = [], onChange, labelledBy }) 
   const isOn = (v) => value.includes(v)
   const groups = filterGroups(query)
 
+  // Every choice closes the list so it stops covering the filters below.
+  // To add another service type, open the list again; earlier ticks stay.
   function pick(v) {
-    if (v === '') {
-      onChange([])
-      setOpen(false)
-      return
-    }
-    onChange(isOn(v) ? value.filter((x) => x !== v) : [...value, v])
+    if (v === '') onChange([])
+    else onChange(isOn(v) ? value.filter((x) => x !== v) : [...value, v])
+    setOpen(false)
   }
 
   return (
