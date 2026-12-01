@@ -25,6 +25,8 @@ const EMPTY_FILTERS = {
   cost: [],
   // Several formats can be chosen at once, like Location (V5, 2026-11-10).
   format: [],
+  // Draft target population filter, directory only (2026-12-01).
+  population: [],
 }
 
 export function isFilterActive(value) {
