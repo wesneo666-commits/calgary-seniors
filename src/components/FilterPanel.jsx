@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { QUADRANTS, COST_TYPES, FORMAT_TYPES } from '../utils/constants.js'
 import ServiceTypeSelect from './ServiceTypeSelect.jsx'
-import PopulationSelect from './PopulationSelect.jsx'
 
 const INTRO_KEY = 'csrg-filter-intro-dismissed'
 
@@ -129,17 +128,6 @@ export default function FilterPanel({ filters, onFilterChange, onClear, hasActiv
         allLabel="All"
       />
 
-      {/* Draft for the group to discuss (2026-12-01). Directory only. */}
-      <div className={`filter-group${filters.population.length ? ' filter-group--active' : ''}`}>
-        <label id="filter-population-label">
-          Who it's for{filters.population.length ? ' ✓' : ''}
-        </label>
-        <PopulationSelect
-          value={filters.population}
-          onChange={(v) => onFilterChange('population', v)}
-          labelledBy="filter-population-label"
-        />
-      </div>
 
       {onCloseMobile && (
         <button type="button" className="filter-panel-mobile-apply" onClick={onCloseMobile}>
