@@ -1,0 +1,259 @@
+/* ═══════════════════════════════════════════════════════════════
+   EngAGE admin prototype — layout only. Tokens, type, form fields,
+   buttons and badges come from ../styles/index.css so the staff side
+   matches the public directory.
+   ═══════════════════════════════════════════════════════════════ */
+
+.admin { min-height: 100vh; background: var(--color-bg); }
+
+.admin-container {
+  max-width: var(--max-content);
+  margin: 0 auto;
+  padding: 0 var(--space-md);
+}
+
+.admin h1 {
+  font-size: var(--font-size-2xl);
+  line-height: 1.25;
+  margin: 0;
+}
+.admin h1:focus { outline: none; }
+
+.admin-muted {
+  display: block;
+  color: var(--color-ink-soft);
+  font-size: var(--font-size-sm);
+}
+
+/* ─── Header ─────────────────────────────────────────────────── */
+.admin-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-lg);
+}
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+.admin-logo { height: 52px; width: auto; display: block; }
+.admin-brand-label {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--petal-slate-ink);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  flex: 1 1 auto;
+}
+.admin-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+.admin-nav-link:hover { background: var(--petal-slate-tint); color: var(--color-text); }
+.admin-nav-link[aria-current='page'] {
+  background: var(--petal-slate-tint);
+  color: var(--petal-slate-ink);
+  box-shadow: inset 0 -3px 0 var(--petal-slate);
+}
+.admin-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+}
+.admin-account-email {
+  color: var(--color-ink-soft);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+/* ─── Page ───────────────────────────────────────────────────── */
+.admin-main { padding: var(--space-xl) 0; }
+
+.admin-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.admin-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.admin-back-link { font-weight: 700; align-self: flex-start; }
+
+.admin-prototype-note {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--petal-amber);
+  border-radius: var(--radius-md);
+  background: var(--petal-amber-tint);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+/* ─── Filters ────────────────────────────────────────────────── */
+.admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.admin-filters .submission-field { flex: 1 1 12em; }
+.admin-filters .admin-filter-search { flex: 2 1 18em; }
+
+.admin-result-count {
+  margin: var(--space-lg) 0 var(--space-sm);
+  color: var(--color-ink-soft);
+}
+
+/* ─── Table ──────────────────────────────────────────────────── */
+.admin-table-wrap {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow-x: auto;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.admin-table th,
+.admin-table td {
+  padding: var(--space-md);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-border);
+}
+.admin-table th {
+  background: var(--color-surface-sunken);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+.admin-table tbody tr:last-child td { border-bottom: none; }
+.admin-table tbody tr:hover { background: var(--petal-slate-tint); }
+.admin-row-title { display: block; font-weight: 700; }
+.admin-badges { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.admin-nowrap { white-space: nowrap; }
+
+.admin-edit-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-md);
+  border: 2px solid var(--petal-slate-ink);
+  border-radius: var(--radius-md);
+  color: var(--petal-slate-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.admin-edit-link:hover { background: var(--petal-slate-ink); color: var(--color-text-inverse); }
+
+/* Status: colour plus the word itself, never colour alone */
+.admin-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.admin-status::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.admin-status--published { color: var(--petal-sage-ink); }
+.admin-status--draft     { color: var(--petal-amber-ink); }
+.admin-status--archived  { color: var(--color-ink-soft); }
+
+.admin-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+.admin-pagination button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ─── Sign in ────────────────────────────────────────────────── */
+.admin-signin {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-xl) var(--space-md);
+  background: var(--color-bg);
+}
+.admin-signin-card {
+  position: relative;
+  width: 100%;
+  max-width: 28em;
+  padding: var(--space-xl) var(--space-lg) var(--space-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card-hover);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  overflow: hidden;
+}
+/* The five-colour brand strip across the top of the card */
+.admin-signin-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 6px;
+  background: var(--petal-strip);
+}
+.admin-signin-logo { width: 100%; max-width: 280px; height: auto; }
+.admin-signin-card h1 { font-size: var(--font-size-2xl); margin: 0; }
+.admin-signin-card h1:focus { outline: none; }
+.admin-signin-intro { margin: 0; color: var(--color-ink-soft); }
+.admin-form { display: flex; flex-direction: column; gap: var(--space-md); }
+.admin-signin-btn { width: 100%; }
+.admin-signin-public { align-self: center; font-weight: 700; }
+
+/* ─── Phones ─────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .admin-main { padding: var(--space-lg) 0; }
+  .admin-logo { height: 40px; }
+  .admin-table thead { display: none; }
+  .admin-table,
+  .admin-table tbody,
+  .admin-table tr,
+  .admin-table td { display: block; }
+  .admin-table tr { padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-border); }
+  .admin-table td { border-bottom: none; padding: var(--space-xs) var(--space-md); }
+}
