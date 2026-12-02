@@ -54,8 +54,7 @@ function inServiceArea(p, value) {
 }
 
 export function filterPrograms(programs, filters) {
-  const { query, quadrant, serviceArea, cost, format, population } = filters
-  const populations = asList(population)
+  const { query, quadrant, serviceArea, cost, format } = filters
   const areas = asList(serviceArea)
   const costs = asList(cost)
 
@@ -163,9 +162,6 @@ export function filterPrograms(programs, filters) {
     // like Location. A plain string is still accepted.
     const formats = Array.isArray(format) ? format : format ? [format] : []
     if (formats.length > 0 && !p.format.some((f) => formats.includes(f))) return false
-
-    // Target population (draft): match any chosen group, OR-combined.
-    if (populations.length > 0 && !(p.intendedPopulation || []).some((t) => populations.includes(t))) return false
 
     return true
   })

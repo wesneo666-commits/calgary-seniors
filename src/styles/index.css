@@ -1417,19 +1417,6 @@ html[data-text-size="3"] .filter-group--location .checkbox-option {
 .service-select-group.service-select-option--active { color: var(--color-text-inverse); }
 .service-select-item { padding-left: calc(var(--space-sm) + var(--space-md)); }
 
-/* Draft "Who it's for" list (2026-12-01): plain group headings, not
-   clickable, since a whole group like "Age" isn't a useful choice. */
-.population-select-section + .population-select-section { margin-top: var(--space-xs); }
-.population-select-heading {
-  display: block;
-  padding: var(--space-xs) var(--space-sm) 2px;
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-  color: var(--petal-slate-ink);
-}
-.population-select-count { font-weight: 400; color: var(--color-text-muted, inherit); }
-.service-select-option--active .population-select-count { color: inherit; }
-
 .clear-filters-btn {
   width: 100%;
   height: var(--touch-target);
