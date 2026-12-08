@@ -54,7 +54,7 @@ export const SERVICE_AREA_GROUPS = [
   {
     group: 'Find Housing & Transportation',
     items: [
-      { value: 'Emergency housing', label: 'Emergency housing' },
+      { value: 'Emergency shelters', label: 'Emergency shelters' },
       { value: 'Housing', label: 'Housing' },
       { value: 'Transportation', label: 'Transportation' },
     ],
@@ -62,7 +62,7 @@ export const SERVICE_AREA_GROUPS = [
   {
     group: 'Manage Money & Legal Matters',
     items: [
-      { value: 'Advance care & future planning', label: 'Advance care & future planning' },
+      { value: 'Advanced care & future planning', label: 'Advanced care & future planning' },
       { value: 'Employment', label: 'Employment' },
       { value: 'Financial assistance', label: 'Financial assistance' },
       { value: 'Legal assistance', label: 'Legal assistance' },

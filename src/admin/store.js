@@ -4,13 +4,20 @@
 // read and write is guarded and the app still works for the current visit.
 import { useSyncExternalStore } from 'react'
 import seedPrograms from '../data/programs.json'
+import seedInternalNotes from '../data/internal-notes.json'
 import SAMPLE_SUBMISSIONS from './sampleSubmissions.js'
 import SAMPLE_LINK_FLAGS from './sampleLinkChecks.js'
 
-const LISTINGS_KEY = 'engage-admin-listings-v1'
+// Bump the version when the seed data is replaced, so browsers holding an
+// older copy start again from the new listings.
+const LISTINGS_KEY = 'engage-admin-listings-v2'
 
 function seedListings() {
-  return seedPrograms.map((program) => ({ ...program, status: 'published' }))
+  return seedPrograms.map((program) => ({
+    ...program,
+    internalNotes: seedInternalNotes[program.id] ?? '',
+    status: 'published',
+  }))
 }
 
 function readStored(key) {

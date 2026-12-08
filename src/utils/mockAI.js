@@ -38,10 +38,10 @@ const CATEGORY_SYNONYMS = [
   { re: /\baddiction|substance|alcohol|drinking|drugs?|sober\b/, value: 'Addiction' },
   { re: /\babuse|mistreat|neglect\b/, value: 'Abuse & mistreatment' },
   { re: /\bfinancial literacy|budgeting|budget|taxes|tax return|money management\b/, value: 'Money management' },
-  { re: /\badvance care|advanced care|future planning|end of life|estate planning|power of attorney|advance directive\b/, value: 'Advance care & future planning' },
+  { re: /\badvance care|advanced care|future planning|end of life|estate planning|power of attorney|advance directive\b/, value: 'Advanced care & future planning' },
   { re: /\bmoving|downsizing|downsize|relocat\b/, value: 'Moving & downsizing' },
   { re: /\bdating|romance|intimacy|relationships?\b/, value: 'Dating & relationships' },
-  { re: /\bshelters?|homeless|emergency housing\b/, value: 'Emergency housing' },
+  { re: /\bshelters?|homeless|emergency housing\b/, value: 'Emergency shelters' },
   { re: /\bintergenerational\b/, value: 'Social connection' },
   { re: /\bphysical health|wellness|health screening|blood pressure|foot care|nursing|flu shot|vaccin\b/, value: 'Physical health' },
 
