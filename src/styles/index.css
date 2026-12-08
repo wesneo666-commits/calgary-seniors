@@ -2194,6 +2194,18 @@ html[data-text-size="3"] .filter-group--location .checkbox-option {
   gap: var(--space-xs);
 }
 .submission-field--full { grid-column: 1 / -1; }
+.submission-field .submission-select-half { max-width: calc(50% - var(--space-md) / 2); }
+@media (max-width: 640px) { .submission-field .submission-select-half { max-width: none; } }
+.submission-checkboxes { border: 0; padding: 0; margin: 0; min-width: 0; }
+.submission-checkboxes legend { padding: 0; margin-bottom: var(--space-xs); color: var(--color-text); font-weight: 700; }
+.submission-checkbox-row { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); }
+.submission-checkbox-row .submission-consent { font-weight: 400; }
+.submission-one-service {
+  margin: var(--space-md) 0 0;
+  padding: var(--space-sm) var(--space-md);
+  border-left: 4px solid var(--petal-slate-deep);
+  background: var(--color-surface-sunken);
+}
 .submission-field label {
   color: var(--color-text);
   font-weight: 700;

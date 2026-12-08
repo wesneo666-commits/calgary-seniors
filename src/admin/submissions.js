@@ -16,33 +16,24 @@ export function formatReceived(iso, withTime = false) {
   return `${day}, ${date.toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' })}`
 }
 
-const QUADRANT_WORDS = [
-  ['City-wide', /\bcity[- ]?wide\b/i],
-  ['NW', /\b(north ?west|NW)\b/i],
-  ['NE', /\b(north ?east|NE)\b/i],
-  ['SW', /\b(south ?west|SW)\b/i],
-  ['SE', /\b(south ?east|SE)\b/i],
-  ['Central', /\b(central|downtown|beltline)\b/i],
-]
-
 // A draft listing with what the submission gives us. The public form asks
 // for less than a listing needs, so staff fill in the rest. The submitter's
 // own email and phone stay out of the listing: they may be a family member,
 // not the service.
 export function listingFromSubmission(submission) {
-  const locations = submission.locationsServed?.trim() ?? ''
-  const addressParts = parseAddress(locations)
+  const addressParts = parseAddress(submission.address?.trim() ?? '')
   const description = submission.description.trim()
   const firstSentence = /^.*?[.!?](?=\s|$)/.exec(description)?.[0] ?? description
-  const quadrant = QUADRANT_WORDS.filter(([, re]) => re.test(locations)).map(([value]) => value)
+  const areas = submission.areasServed ?? []
   return {
     ...blankListing(),
     organization: submission.organization.trim(),
     programName: submission.programName.trim(),
     shortDescription: firstSentence,
     description,
-    programWebsite: submission.website?.trim() ?? '',
-    quadrant: quadrant.includes('City-wide') ? ['City-wide'] : quadrant,
+    orgWebsite: submission.orgWebsite?.trim() ?? '',
+    programWebsite: submission.programWebsite?.trim() ?? '',
+    quadrant: areas.includes('City-wide') ? ['City-wide'] : areas,
     address: composeAddress(addressParts),
     addressParts,
   }
@@ -63,14 +54,14 @@ function hostOf(url = '') {
 export function findPossibleDuplicates(submission, listings) {
   const org = normalize(submission.organization)
   const name = normalize(submission.programName)
-  const host = hostOf(submission.website)
+  const hosts = [submission.orgWebsite, submission.programWebsite].map(hostOf).filter(Boolean)
   const matches = []
   for (const listing of listings) {
     if (listing.id === submission.listingId) continue
     const reasons = []
     if (name && normalize(listing.programName) === name) reasons.push('same service name')
     if (org && normalize(listing.organization) === org) reasons.push('same organization')
-    if (host && [listing.orgWebsite, listing.programWebsite].some((url) => hostOf(url) === host)) reasons.push('same website')
+    if ([listing.orgWebsite, listing.programWebsite].some((url) => hosts.includes(hostOf(url)))) reasons.push('same website')
     if (reasons.length) matches.push({ listing, reasons })
   }
   // Strongest matches first.

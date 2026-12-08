@@ -352,6 +352,12 @@ html, body { overflow-x: clip; }
 .admin-save-message { margin: 0 auto 0 0; font-weight: 700; font-size: var(--font-size-sm); }
 .admin-save-message { color: var(--color-ink-soft); }
 .admin-shortcut-hint { margin-left: var(--space-sm); font-weight: 400; }
+/* Optional reason, saved with the change history */
+.admin-change-reason { flex: 1 1 18rem; margin: 0; flex-direction: row; align-items: center; gap: var(--space-xs); }
+.admin-change-reason label { white-space: nowrap; font-size: var(--font-size-sm); }
+.admin-change-reason label .admin-muted { display: inline; font-weight: 400; }
+.admin-change-reason input { flex: 1; min-width: 0; }
+.admin-origin p { margin: var(--space-xs) 0 0; font-size: var(--font-size-sm); }
 @media (max-width: 640px) { .admin-shortcut-hint { display: none; } }
 
 /* Disabled buttons stay readable (not faded) and look clearly inactive */
@@ -377,6 +383,7 @@ html, body { overflow-x: clip; }
   .admin-editor-layout { grid-template-columns: minmax(0, 1fr); }
   .admin-editor-side { display: contents; }
   .admin-status-fieldset { order: -1; }
+  .admin-origin { order: 1; }
   .admin-preview { order: 1; }
   .admin-editor-actions { order: 2; }
 }
@@ -546,6 +553,7 @@ html, body { overflow-x: clip; }
   /* A compact save bar: the buttons share one row where they fit */
   .admin-editor-actions { padding: var(--space-sm) var(--space-md); gap: var(--space-xs) var(--space-sm); }
   .admin-save-message { flex-basis: 100%; font-size: var(--font-size-sm); }
+  .admin-change-reason { flex-basis: 100%; flex-direction: column; align-items: stretch; }
   .admin-editor-actions button { flex: 1 1 auto; width: auto; padding-inline: var(--space-md); }
   .admin-logo { height: 30px; }
   .admin-table thead { display: none; }

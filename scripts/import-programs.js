@@ -1,5 +1,4 @@
-import { createReadStream } from 'fs'
-import { writeFile, mkdir } from 'fs/promises'
+import { readFile, writeFile, mkdir } from 'fs/promises'
 import { parse } from 'csv-parse'
 import { fileURLToPath } from 'url'
 import { dirname, join } from 'path'
@@ -7,6 +6,9 @@ import { dirname, join } from 'path'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const CSV_PATH = join(__dirname, '..', 'data-source', 'programs.csv')
 const OUT_PATH = join(__dirname, '..', 'src', 'data', 'programs.json')
+// Staff-only notes ("Database Notes") go in their own file, which only the
+// admin imports, so they never ship in the public site's bundle.
+const NOTES_PATH = join(__dirname, '..', 'src', 'data', 'internal-notes.json')
 
 // Columns that contain JSON-encoded arrays in the CSV
 const ARRAY_COLUMNS = [
@@ -68,9 +70,9 @@ function mapRow(row, index) {
     keywords: parseArrayField(row['Additional Keywords']),
     intendedPopulation: parseArrayField(row['Intended Population']),
     source: parseArrayField(row['Source']),
-    // Optional columns requested for V5 (Microsoft Lists). Blank until the
-    // client adds them; cards fall back to the full description / no date.
-    shortDescription: (row['Short Description'] || '').trim(),
+    // Microsoft Lists calls this "Shortened Description"; older exports
+    // used "Short Description". Cards fall back to the full description.
+    shortDescription: (row['Shortened Description'] || row['Short Description'] || '').trim(),
     lastUpdated: (row['Last Updated'] || '').trim(),
   }
 }
@@ -79,10 +81,15 @@ async function run() {
   const records = []
   const errors = []
 
+  // A Microsoft Lists export starts with a one-line "ListSchema=..." blob
+  // before the real header row. Drop it so the file can be used as exported.
+  let csv = (await readFile(CSV_PATH, 'utf-8')).replace(/^\uFEFF/, '')
+  if (csv.startsWith('ListSchema=')) csv = csv.slice(csv.indexOf('\n') + 1)
+
+  const internalNotes = {}
+
   await new Promise((resolve, reject) => {
-    createReadStream(CSV_PATH)
-      .pipe(
-        parse({
+    const parser = parse({
           columns: true,
           skip_empty_lines: true,
           bom: true,
@@ -90,12 +97,14 @@ async function run() {
           relax_quotes: true,
           relax_column_count: true,
         })
-      )
+    parser
       .on('data', (row) => {
         try {
           const mapped = mapRow(row, records.length)
           if (mapped.organization && mapped.programName) {
             records.push(mapped)
+            const note = (row['Database Notes'] || '').trim()
+            if (note) internalNotes[mapped.id] = note
           }
         } catch (err) {
           errors.push({ row, err: err.message })
@@ -103,12 +112,15 @@ async function run() {
       })
       .on('error', reject)
       .on('end', resolve)
+    parser.end(csv)
   })
 
   await mkdir(dirname(OUT_PATH), { recursive: true })
   await writeFile(OUT_PATH, JSON.stringify(records, null, 2), 'utf-8')
+  await writeFile(NOTES_PATH, JSON.stringify(internalNotes, null, 2) + '\n', 'utf-8')
 
   console.log(`✓ Imported ${records.length} programs → src/data/programs.json`)
+  console.log(`✓ ${Object.keys(internalNotes).length} staff notes → src/data/internal-notes.json`)
   if (errors.length) {
     console.warn(`  ${errors.length} rows skipped due to errors`)
     errors.forEach((e) => console.warn('  -', e.err))

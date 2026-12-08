@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import LineIcon from './LineIcon.jsx'
+import { QUADRANTS } from '../utils/constants.js'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'
 
@@ -12,6 +13,10 @@ const SERVICE_TYPES = [
   'Stay Safe',
   'Other or not sure',
 ]
+
+// The same area choices staff use on a listing, so a submission maps
+// straight onto it.
+const AREAS = [{ value: 'City-wide', label: 'City-wide' }, ...QUADRANTS]
 
 export default function SubmissionModal({ onClose }) {
   const closeRef = useRef(null)
@@ -94,6 +99,7 @@ export default function SubmissionModal({ onClose }) {
             <div className="submission-prototype-note submission-prototype-note--before-form">
               <strong>Prototype form:</strong> Information entered here will not be stored or sent.
             </div>
+            <p className="submission-one-service"><strong>One service per form.</strong> If your organization offers several services for older adults, please send a separate form for each one.</p>
             <p className="submission-required-note"><span aria-hidden="true">*</span> Required fields</p>
 
             <form className="submission-form" onSubmit={handleSubmit}>
@@ -109,20 +115,37 @@ export default function SubmissionModal({ onClose }) {
                     <input id="submission-program" name="programName" required />
                   </div>
                   <div className="submission-field">
+                    <label htmlFor="submission-org-website">Organization website</label>
+                    <input id="submission-org-website" name="orgWebsite" type="url" inputMode="url" placeholder="https://" />
+                  </div>
+                  <div className="submission-field">
+                    <label htmlFor="submission-program-website">Web page for this service</label>
+                    <input id="submission-program-website" name="programWebsite" type="url" inputMode="url" placeholder="https://" aria-describedby="submission-program-website-help" />
+                    <p id="submission-program-website-help" className="submission-help-text">The page that describes this service, if it has its own.</p>
+                  </div>
+                  <div className="submission-field submission-field--full">
                     <label htmlFor="submission-service-type">Main service type <span aria-hidden="true">*</span></label>
-                    <select id="submission-service-type" name="serviceType" defaultValue="" required>
+                    <select id="submission-service-type" className="submission-select-half" name="serviceType" defaultValue="" required>
                       <option value="" disabled>Select one</option>
                       {SERVICE_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
                     </select>
                   </div>
-                  <div className="submission-field">
-                    <label htmlFor="submission-website">Website</label>
-                    <input id="submission-website" name="website" type="url" inputMode="url" placeholder="https://" />
-                  </div>
                   <div className="submission-field submission-field--full">
-                    <label htmlFor="submission-locations">Calgary locations or areas served</label>
-                    <input id="submission-locations" name="locationsServed" placeholder="For example: city-wide, Northwest Calgary, or a street address" />
+                    <label htmlFor="submission-address">Address where the service is offered</label>
+                    <input id="submission-address" name="address" autoComplete="street-address" aria-describedby="submission-address-help" />
+                    <p id="submission-address-help" className="submission-help-text">Leave blank if it happens in several places, online or by phone.</p>
                   </div>
+                  <fieldset className="submission-field submission-field--full submission-checkboxes">
+                    <legend>Areas of Calgary served</legend>
+                    <div className="submission-checkbox-row">
+                      {AREAS.map((area) => (
+                        <label key={area.value} className="submission-consent">
+                          <input type="checkbox" name="areasServed" value={area.value} />
+                          <span>{area.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
                   <div className="submission-field submission-field--full">
                     <label htmlFor="submission-description">Brief service description <span aria-hidden="true">*</span></label>
                     <textarea id="submission-description" name="description" rows="4" required aria-describedby="submission-description-help" />
