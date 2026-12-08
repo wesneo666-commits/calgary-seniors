@@ -75,7 +75,7 @@ export function blankListing() {
   return {
     id: '', organization: '', programName: '', shortDescription: '', description: '',
     orgWebsite: '', programWebsite: '', eligibility: '', howToAccess: '',
-    cadence: [], format: [], cost: [], costDetails: '', importantNotes: '',
+    cadence: [], format: [], cost: [], costDetails: '', importantNotes: '', internalNotes: '',
     phone: '', email: '', fax: '', address: '', quadrant: [],
     determinant: [], serviceArea: [], keywords: [], intendedPopulation: [], source: [],
     lastUpdated: '', status: 'draft',
@@ -114,7 +114,8 @@ export function resetDemoData() {
 // Requests sent in through the public "Submit a service" form. The public
 // form doesn't send anything yet, so the prototype starts from sample
 // submissions. Status is new, added (turned into a listing) or declined.
-const SUBMISSIONS_KEY = 'engage-admin-submissions-v1'
+// v2: separate organization and service websites, address and areas served.
+const SUBMISSIONS_KEY = 'engage-admin-submissions-v2'
 let submissions = readStored(SUBMISSIONS_KEY) ?? SAMPLE_SUBMISSIONS
 
 function setSubmissions(next) {
@@ -298,7 +299,7 @@ export function useHistory() {
 
 // Bookkeeping fields aren't shown as changes. addressParts travels with
 // address, so it's kept for undo but not listed on its own.
-const NOT_SHOWN = new Set(['id', 'lastUpdated', 'addedInAdmin', 'addressParts'])
+const NOT_SHOWN = new Set(['id', 'lastUpdated', 'addedInAdmin', 'addressParts', 'origin'])
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
 
 function addHistory(entry) {

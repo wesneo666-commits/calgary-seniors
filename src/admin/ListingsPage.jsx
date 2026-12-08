@@ -135,9 +135,9 @@ export default function ListingsPage({ params }) {
           <input id="listing-search" type="search" value={query} onChange={filterSetter(setQuery)} placeholder="Name, phone, email, website…" />
         </div>
         <div className="submission-field">
-          <label htmlFor="listing-type">Service type</label>
+          <label htmlFor="listing-type">Service group</label>
           <select id="listing-type" value={serviceType} onChange={filterSetter(setServiceType)}>
-            <option value="">All service types</option>
+            <option value="">All service groups</option>
             {DETERMINANTS.map((type) => <option key={type} value={type}>{type}</option>)}
           </select>
         </div>
@@ -170,7 +170,7 @@ export default function ListingsPage({ params }) {
             <thead>
               <tr>
                 <th scope="col">Service</th>
-                <th scope="col">Service types</th>
+                <th scope="col">Service groups</th>
                 <th scope="col">Last updated</th>
                 <th scope="col">Status</th>
                 <th scope="col"><span className="sr-only">Actions</span></th>

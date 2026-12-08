@@ -1,8 +1,9 @@
-// Choices for the listing form's checkbox fields. Fixed lists come from the
-// public site's constants; the rest are the values already used in the data,
-// so the form never offers a value the public filters don't understand.
+// Choices for the listing form's checkbox fields. Cost, format and areas use
+// the public site's filter lists, and how often is a fixed list, so staff only
+// pick values the directory is built around. "Who it's meant for" still lists
+// the values already in the data until its categories are settled.
 import seedPrograms from '../data/programs.json'
-import { QUADRANTS, SERVICE_AREA_GROUPS } from '../utils/constants.js'
+import { COST_TYPES, FORMAT_TYPES, QUADRANTS, SERVICE_AREA_GROUPS } from '../utils/constants.js'
 
 function valuesInData(field) {
   const counts = new Map()
@@ -30,13 +31,11 @@ export const QUADRANT_OPTIONS = [
   ...QUADRANTS,
 ]
 
-export const COST_OPTIONS = [
-  { value: 'Free', label: 'Free' },
-  { value: 'At-cost', label: 'Paid' },
-  { value: 'Unknown', label: 'Not known' },
-]
+export const COST_OPTIONS = COST_TYPES
+export const FORMAT_OPTIONS = FORMAT_TYPES
 
-export const FORMAT_OPTIONS = valuesInData('format')
-export const CADENCE_OPTIONS = valuesInData('cadence')
+export const CADENCE_OPTIONS = [
+  'Year-round', 'Seasonally', '24/7', 'Weekly', 'Biweekly', 'Monthly', 'Bimonthly',
+].map((value) => ({ value, label: value }))
+
 export const POPULATION_OPTIONS = valuesInData('intendedPopulation')
-export const SOURCE_OPTIONS = valuesInData('source')

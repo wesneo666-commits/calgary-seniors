@@ -240,14 +240,10 @@ export function SubmissionDetail({ id }) {
             <Detail label="Organization">{submission.organization}</Detail>
             <Detail label="Service name">{submission.programName}</Detail>
             <Detail label="Main service type">{submission.serviceType}</Detail>
-            <Detail label="Website">
-              {submission.website && (
-                <a href={submission.website} target="_blank" rel="noreferrer">
-                  {submission.website}<span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              )}
-            </Detail>
-            <Detail label="Locations or areas served">{submission.locationsServed}</Detail>
+            <Detail label="Organization website">{submission.orgWebsite && <ExternalLink url={submission.orgWebsite} />}</Detail>
+            <Detail label="Service web page">{submission.programWebsite && <ExternalLink url={submission.programWebsite} />}</Detail>
+            <Detail label="Address">{submission.address}</Detail>
+            <Detail label="Areas of Calgary served">{areaNames(submission.areasServed)}</Detail>
             <Detail label="Description" wide>{submission.description}</Detail>
           </dl>
         </div>
@@ -299,4 +295,18 @@ function Detail({ label, wide, children }) {
       <dd>{children || <span className="admin-muted">Not given</span>}</dd>
     </div>
   )
+}
+
+function ExternalLink({ url }) {
+  if (!url) return null
+  return (
+    <a href={url} target="_blank" rel="noreferrer">
+      {url}<span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  )
+}
+
+const AREA_NAMES = { 'City-wide': 'City-wide', NW: 'Northwest', NE: 'Northeast', SW: 'Southwest', SE: 'Southeast', Central: 'Central Calgary' }
+function areaNames(areas = []) {
+  return areas.map((area) => AREA_NAMES[area] ?? area).join(', ')
 }

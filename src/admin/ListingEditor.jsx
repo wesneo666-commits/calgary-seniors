@@ -3,7 +3,7 @@ import ProgramCard from '../components/ProgramCard.jsx'
 import ProgramDetail from '../components/ProgramDetail.jsx'
 import {
   STATUSES, blankListing, clearFlash, createListing, getListing, getSubmission, listHash, markJustAdded, markSubmissionAdded, peekFlash,
-  rememberLastEdited, setFlash, updateListing, useLinkFlags, useListings,
+  rememberLastEdited, setFlash, updateListing, useHistory, useLinkFlags, useListings,
 } from './store.js'
 import { FIELD_LABELS, PROBLEMS, streakText } from './linkChecks.js'
 import { listingFromSubmission } from './submissions.js'
@@ -11,7 +11,7 @@ import ConfirmDialog from './ConfirmDialog.jsx'
 import ListingHistory from './ListingHistory.jsx'
 import {
   CADENCE_OPTIONS, COST_OPTIONS, FORMAT_OPTIONS, POPULATION_OPTIONS,
-  QUADRANT_OPTIONS, SERVICE_AREA_OPTIONS, SOURCE_OPTIONS, serviceTypesFor,
+  QUADRANT_OPTIONS, SERVICE_AREA_OPTIONS, serviceTypesFor,
 } from './fieldOptions.js'
 import {
   ADDRESS_FIELDS, PROVINCES, addressPartsFrom, addressToForm, composeAddress, formatPostal, isValidPostal, parseAddress,
@@ -102,6 +102,9 @@ function EditorForm({ listing, isNew = false, submission = null, onDirtyChange }
   const [postalError, setPostalError] = useState(false)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [confirmHide, setConfirmHide] = useState(false)
+  // Why this save was made. Kept with the change history, not the listing.
+  const [changeReason, setChangeReason] = useState('')
+  const history = useHistory()
   const openFlags = useLinkFlags().filter((f) => f.listingId === listing.id && f.status === 'open' && !isNew)
   const previewButtonRef = useRef(null)
   const bannerRef = useRef(null)
@@ -186,8 +189,9 @@ function EditorForm({ listing, isNew = false, submission = null, onDirtyChange }
   function save() {
     setConfirmHide(false)
     if (isNew) {
-      const id = createListing(fromFormValues(values, listing), {
-        note: submission ? `Added from a submission by ${submission.contactName || submission.contactEmail}.` : '',
+      const added = submission ? `Added from a submission by ${submission.contactName || submission.contactEmail}.` : ''
+      const id = createListing({ ...fromFormValues(values, listing), origin: submission ? 'submission' : 'staff' }, {
+        note: [added, changeReason.trim()].filter(Boolean).join(' '),
       })
       if (submission) markSubmissionAdded(submission.id, id)
       setFlash(ADDED_MESSAGE[values.status] + (submission ? FROM_SUBMISSION_NOTE : ''))
@@ -201,8 +205,9 @@ function EditorForm({ listing, isNew = false, submission = null, onDirtyChange }
     }
     const saved = fromFormValues(values, listing)
     const closesFlag = openFlags.some((flag) => saved.status === 'archived' || !String(saved[flag.field] ?? '').includes(flag.url))
-    updateListing(listing.id, saved)
+    updateListing(listing.id, saved, { note: changeReason.trim() })
     setSavedValues(values)
+    setChangeReason('')
     setMessage(SAVED_MESSAGE[values.status] + (closesFlag ? ' The link problem is closed.' : ''))
     // Report the save at the top, where the person can see it.
     window.scrollTo({ top: 0 })
@@ -299,7 +304,7 @@ function EditorForm({ listing, isNew = false, submission = null, onDirtyChange }
         <div className="admin-outcome admin-outcome--info">
           <p>
             <strong>From {submission.contactName || 'a member of the public'}</strong> ({submission.relationship.toLowerCase()}), who chose
-            {' '}“{submission.serviceType}”. Still to do: pick the service categories, write a short description that fits the
+            {' '}“{submission.serviceType}”. Still to do: pick the service types, write a short description that fits the
             result cards, and add the service’s own phone and email. Their contact details aren’t copied in.
             {' '}<a href={backHref}>View the submission</a>
           </p>
@@ -335,9 +340,12 @@ function EditorForm({ listing, isNew = false, submission = null, onDirtyChange }
           </fieldset>
 
           <fieldset className="admin-fieldset" id="field-serviceArea" tabIndex="-1" aria-describedby={areaError ? 'serviceArea-error' : undefined}>
-            <legend>Service categories <span aria-hidden="true">*</span></legend>
-            <p className="submission-help-text">Pick every category that fits. The service types shown to the public follow from these.</p>
-            {areaError && <p id="serviceArea-error" className="submission-error" role="alert">Pick at least one category.</p>}
+            <legend>Service types <span aria-hidden="true">*</span></legend>
+            <p className="submission-help-text">
+              Tick every service type that fits. These are the choices people see in the directory’s Service type filter.
+              The group headings (Stay Healthy, Get Help and the rest) are added for you.
+            </p>
+            {areaError && <p id="serviceArea-error" className="submission-error" role="alert">Pick at least one service type.</p>}
             <div className="admin-category-groups">
               {SERVICE_AREA_OPTIONS.map(({ group, options }) => (
                 <CheckboxGroup
@@ -347,6 +355,7 @@ function EditorForm({ listing, isNew = false, submission = null, onDirtyChange }
                   options={options}
                   values={values.serviceArea}
                   onChange={(next) => set('serviceArea', next)}
+                  showRetired={false}
                 />
               ))}
             </div>
@@ -435,7 +444,13 @@ function EditorForm({ listing, isNew = false, submission = null, onDirtyChange }
             <Field label="Search keywords" help="Extra words people might search for, separated by commas.">
               <input {...text('keywords')} />
             </Field>
-            <CheckboxGroup legend="Where this information came from" name="source" options={SOURCE_OPTIONS} values={values.source} onChange={(next) => set('source', next)} />
+          </fieldset>
+
+          <fieldset className="admin-fieldset">
+            <legend>For staff only</legend>
+            <Field label="Internal notes" help="Never shown to the public. Record why something was changed, removed or kept, or anything the next person should know.">
+              <textarea {...text('internalNotes')} rows="3" />
+            </Field>
           </fieldset>
 
           {!isNew && <ListingHistory listing={listing} hasUnsavedChanges={dirty} onUndone={handleUndone} />}
@@ -461,6 +476,11 @@ function EditorForm({ listing, isNew = false, submission = null, onDirtyChange }
             ))}
           </fieldset>
 
+          <div className="admin-fieldset admin-origin">
+            <h2 className="admin-preview-title">Where this listing came from</h2>
+            <p>{originText(listing, history, isNew, submission)}</p>
+          </div>
+
           <div className="admin-fieldset admin-preview">
             <h2 className="admin-preview-title">
               {willPublish ? 'How it looks in the directory' : 'Hidden from the public. If published, it would look like this:'}
@@ -485,6 +505,17 @@ function EditorForm({ listing, isNew = false, submission = null, onDirtyChange }
             {dirty ? 'You have unsaved changes.' : (isNew ? 'Nothing entered yet.' : 'No unsaved changes.')}
             <span className="admin-shortcut-hint" aria-hidden="true"> {SAVE_SHORTCUT} to save</span>
           </p>
+          {dirty && (
+            <div className="submission-field admin-change-reason">
+              <label htmlFor="change-reason">Reason for this change <span className="admin-muted">(optional)</span></label>
+              <input
+                id="change-reason"
+                value={changeReason}
+                onChange={(event) => setChangeReason(event.target.value)}
+                placeholder="For example: new hours on their website"
+              />
+            </div>
+          )}
           <button type="button" className="submission-secondary-btn" onClick={handleCancel}>Cancel</button>
           <button type="submit" className={`submission-primary-btn${hiding ? ' admin-btn-danger' : ''}`} disabled={!dirty}>{saveLabel}</button>
         </div>
@@ -522,15 +553,25 @@ function Field({ label, required, help, children }) {
   )
 }
 
-function CheckboxGroup({ legend, name, options, values, onChange }) {
+// A value the listing has but the list no longer offers, such as "Unknown"
+// or "Fax", still shows, ticked, so staff can see it and untick it. Once
+// unticked it's gone from the list.
+// The service-type groups share one list of values, so they skip this.
+function CheckboxGroup({ legend, name, options, values, onChange, showRetired = true }) {
   function toggle(value) {
     onChange(values.includes(value) ? values.filter((v) => v !== value) : [...values, value])
   }
+  const offered = new Set(options.map((option) => option.value))
+  const retired = !showRetired ? [] : values.filter((value) => !offered.has(value))
+    .map((value) => ({ value, label: `${value} (no longer used)` }))
   return (
     <fieldset className="admin-checkbox-group">
       <legend>{legend}</legend>
+      {retired.length > 0 && (
+        <p className="submission-help-text">Values marked “no longer used” came from the original data. Untick them, and move any detail into the text fields.</p>
+      )}
       <div className="admin-checkbox-grid">
-        {options.map((option) => (
+        {[...options, ...retired].map((option) => (
           <label key={option.value} className="admin-choice">
             <input
               type="checkbox"
@@ -545,4 +586,17 @@ function CheckboxGroup({ legend, name, options, values, onChange }) {
       </div>
     </fieldset>
   )
+}
+
+// Where a listing came from: the original directory, a public submission, or
+// added by staff, and whether it has been changed since.
+function originText(listing, history, isNew, submission) {
+  if (isNew) return submission ? 'Will be marked as added from a public submission.' : 'Will be marked as added by staff.'
+  const start = listing.origin === 'submission'
+    ? 'Added from a public submission'
+    : listing.addedInAdmin ? 'Added by staff' : 'Part of the original directory'
+  const edits = history.filter((entry) => entry.listingId === listing.id && entry.action === 'edited')
+  if (edits.length === 0) return `${start}. Not changed since.`
+  const last = new Date(edits[edits.length - 1].at).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })
+  return `${start}. Changed ${edits.length === 1 ? 'once' : `${edits.length} times`} since, most recently ${last}.`
 }
