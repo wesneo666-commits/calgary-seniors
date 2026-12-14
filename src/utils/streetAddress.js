@@ -17,16 +17,23 @@ const STREET_TYPES = [
   'avenue', 'street',
 ].join('|')
 
+// A space that isn't a line break. A match never runs onto the next line
+// (December 2026 export): "…NW, Calgary, AB⏎T2M 1N7" links the first line and
+// leaves the postal code below it, as typed. Matching across the break put
+// it inside one unbreakable piece of the link, which stranded "AB" on a line
+// of its own, and it let "PO Box 72041⏎Glenmore Landing" pass for a street.
+const SP = String.raw`[^\S\r\n]`
+
 const STREET_RE = new RegExp(
   // house number, then a space, dash or comma: 5020 , 2390- , 1122,
   // (so "106th Street Tower" isn't read as number 10 on 6th Street)
-  String.raw`\b\d{1,6}[A-Z]?(?:\s+|\s*[-–,]\s*)` +
-  String.raw`(?:\d{1,3}(?:st|nd|rd|th)?[A-Za-z]?\.?\s*)?` +   // numbered street: 26th, 11A, 16a, 84
-  String.raw`(?:[A-Z][A-Za-z'.-]*\s+){0,3}` +                 // name words: Harvest Hills
-  String.raw`(?:${STREET_TYPES})\b\.?` +                      // street type
-  String.raw`(?:,?\s*(?:N\.?\s?W|N\.?\s?E|S\.?\s?W|S\.?\s?E)\b\.?)?` + // quadrant: NW, N.E.
-  String.raw`(?:[,\s–-]+Calgary\b)?(?:,?\s+(?:Alberta|AB)\b)?` +       // city, province
-  String.raw`(?:,?\s*[A-Z]\d[A-Z]\s?\d[A-Z]\d)?`,             // postal code
+  String.raw`\b\d{1,6}[A-Z]?(?:${SP}+|${SP}*[-–,]${SP}*)` +
+  String.raw`(?:\d{1,3}(?:st|nd|rd|th)?[A-Za-z]?\.?${SP}*)?` + // numbered street: 26th, 11A, 16a, 84
+  String.raw`(?:[A-Z][A-Za-z'.-]*${SP}+){0,3}` +               // name words: Harvest Hills
+  String.raw`(?:${STREET_TYPES})\b\.?` +                       // street type
+  String.raw`(?:,?${SP}*(?:N\.?${SP}?W|N\.?${SP}?E|S\.?${SP}?W|S\.?${SP}?E)\b\.?)?` + // quadrant: NW, N.E.
+  String.raw`(?:(?:[,–-]|${SP})+Calgary\b)?(?:,?${SP}+(?:Alberta|AB)\b)?` +           // city, province
+  String.raw`(?:,?${SP}*[A-Z]\d[A-Z]${SP}?\d[A-Z]\d)?`,        // postal code
   'g',
 )
 
